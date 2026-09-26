@@ -179,3 +179,37 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+# ==================================================
+# honchuan_ui project-specific ignore rules
+# ==================================================
+
+# Dataset
+dataset/
+datasets/
+
+# YOLO / deep learning model weights
+*.pt
+*.pth
+
+# Training outputs
+runs/
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Temporary files
+*.tmp
+*.log
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# VS Code local settings
+.vscode/
