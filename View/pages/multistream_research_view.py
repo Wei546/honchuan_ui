@@ -1,179 +1,198 @@
-# 引入 PyQt5 核心視窗與佈局元件模組
+# 從 PyQt5.QtWidgets 模組匯入基礎視窗元件、水平與垂直版面配置器及文字標籤元件。
 from PyQt5.QtWidgets import (
+    # 匯入所有介面的基礎視窗元件類別。
     QWidget,
+    # 匯入水平排列子元件的版面配置器。
     QHBoxLayout,
+    # 匯入垂直排列子元件的版面配置器。
     QVBoxLayout,
+    # 匯入用於顯示靜態文字的標籤元件。
     QLabel,
 )
 
-# 引入自定義的多流控制面板元件
+# 從 View.components.multistream_panel 模組匯入多流研究控制面板元件。
 from View.components.multistream_panel import (
+    # 匯入提供特徵流勾選與融合選項的控制面板類別。
     MultiStreamPanel,
 )
 
-# 引入自定義的離線分析面板元件
+# 從 View.components.offline_analysis_panel 模組匯入離線分析影像選擇面板元件。
 from View.components.offline_analysis_panel import (
+    # 匯入負責單張影像檔案選取與路徑管理的面板類別。
     OfflineAnalysisPanel,
 )
 
-# 引入自定義的特徵圖顯示元件
+# 從 View.components.feature_map_view 模組匯入特徵圖視覺化顯示元件。
 from View.components.feature_map_view import (
+    # 匯入負責切換並繪製各層特徵圖的顯示元件類別。
     FeatureMapView,
 )
 
-# 引入自定義的日誌面板元件
+# 從 View.components.log_panel 模組匯入執行日誌記錄面板元件。
 from View.components.log_panel import (
+    # 匯入用於捲動顯示研究流程文字紀錄的面板類別。
     LogPanel,
 )
 
 
-# 定義多流研究頁面類別，繼承自 QWidget
+# 定義整合特徵圖顯示、影像選擇、多流控制與日誌紀錄的研究主頁面元件類別。
 class MultiStreamResearchView(QWidget):
-    # 多流研究頁面。
-    # 用途：
-    #     1. 載入研究影像。
-    #     2. 執行第一、第二、第三流特徵擷取。
-    #     3. 顯示各流 Feature Maps。
-    #     4. 執行 Feature Fusion。
-    #     5. 顯示融合特徵。
-    #     6. 後續加入 PCA 分析。
-    # 此頁不顯示即時相機串流。
 
-    # 類別初始化方法
+    # 定義初始化方法並建立所有子介面元件與組裝頁面版面配置。
     def __init__(self):
-        # 呼叫父類別 QWidget 的初始化方法
+        # 呼叫父類別建構子完成 QWidget 初始化。
         super().__init__()
 
-        # 建立畫面所需的各項元件
+        # 實例化頁面所需的各項功能子元件。
         self.create_components()
-        # 組裝並設定畫面的排版佈局
+        # 建構並套用頁面的左右分欄版面配置。
         self.build_layout()
 
-    # 定義建立與實例化子元件的方法
+    # 定義建立並實例化特徵圖視圖、輸入面板、控制面板與日誌面板的方法。
     def create_components(self):
-        # 實例化特徵圖顯示元件
+        # 實例化左側顯示各流與融合特徵圖的視覺化元件。
         self.feature_map_view = (
             FeatureMapView()
         )
 
-        # 實例化離線分析面板元件
+        # 實例化右側上方的離線影像選擇與分析面板元件。
         self.offline_panel = (
             OfflineAnalysisPanel()
         )
 
-        # 建立輸入面板別名，供控制器存取
+        # 建立輸入面板別名參考以便控制器統一存取影像路徑介面。
         self.input_panel = (
             self.offline_panel
         )
 
-        # 實例化多流控制面板元件
+        # 實例化右側中段的多流特徵擷取與融合控制面板元件。
         self.multistream_panel = (
             MultiStreamPanel()
         )
 
-        # 實例化日誌與紀錄面板元件
+        # 實例化右側下方的研究流程日誌顯示面板元件。
         self.log_panel = LogPanel()
 
-    # 定義建構畫面排版佈局的方法
+    # 定義組裝左側特徵圖顯示區與右側操作控制區的水平版面配置方法。
     def build_layout(self):
-        # 建立主排版為水平佈局 (將畫面分為左右兩大塊)
+        # 建立最外層水平排列的主版面配置器。
         main_layout = QHBoxLayout()
 
-        # 建立左側排版為垂直佈局
+        # 建立容納左側特徵圖視圖的垂直版面配置器。
         left_layout = QVBoxLayout()
-        # 建立右側排版為垂直佈局
+        # 建立容納右側控制面板與日誌區的垂直版面配置器。
         right_layout = QVBoxLayout()
 
-        # 將特徵圖顯示元件加入左側佈局，並設定 stretch=1 讓其佔滿剩餘空間
+        # 將特徵圖顯示元件加入左側版面並設定延展係數為 1 以填滿左側空間。
         left_layout.addWidget(
+            # 傳入特徵圖視覺化顯示元件。
             self.feature_map_view,
+            # 設定垂直延展權重為 1。
             stretch=1,
         )
 
-        # 將離線分析面板加入右側佈局
+        # 將離線影像選擇面板加入右側垂直版面最上方。
         right_layout.addWidget(
             self.offline_panel
         )
 
-        # 將多流控制面板加入右側佈局
+        # 將多流特徵控制面板加入右側垂直版面中段。
         right_layout.addWidget(
             self.multistream_panel
         )
 
-        # 建立並加入「研究流程紀錄」文字標籤至右側佈局
+        # 在日誌面板上方加入研究流程紀錄標題文字標籤。
         right_layout.addWidget(
             QLabel("研究流程紀錄")
         )
 
-        # 將日誌紀錄面板加入右側佈局，並設定 stretch=1 讓其填滿下方剩餘空間
+        # 將日誌面板加入右側垂直版面底部並設定延展係數為 1 以填滿剩餘高度。
         right_layout.addWidget(
+            # 傳入研究流程日誌面板元件。
             self.log_panel,
+            # 設定垂直延展權重為 1。
             stretch=1,
         )
 
-        # 將左側佈局加入主排版，並設定寬度比例為 4
+        # 將左側版面配置加入主水平配置並設定寬度延展比例為 4。
         main_layout.addLayout(
+            # 傳入左側垂直版面配置器。
             left_layout,
+            # 設定左側區域的水平寬度比例權重為 4。
             stretch=4,
         )
 
-        # 將右側佈局加入主排版，並設定寬度比例為 1
+        # 將右側版面配置加入主水平配置並設定寬度延展比例為 1。
         main_layout.addLayout(
+            # 傳入右側垂直版面配置器。
             right_layout,
+            # 設定右側控制區的水平寬度比例權重為 1。
             stretch=1,
         )
 
-        # 將組裝好的主排版套用到此頁面 (QWidget)
+        # 將組裝完成的主版面配置套用至當前研究頁面視圖。
         self.setLayout(
             main_layout
         )
-    # 定義取得 RGB 影像路徑的方法
+    # 定義從輸入面板取得使用者選擇的原始彩色影像檔案路徑的方法。
     def get_rgb_image_path(self):
+        # 檢查輸入面板物件是否具備取得影像路徑的方法屬性。
         if hasattr(
+            # 傳入輸入面板實例。
             self.input_panel,
+            # 指定檢查的方法名稱字串。
             "get_image_path",
         ):
+            # 呼叫輸入面板的方法並回傳選定的彩色影像路徑。
             return (
+                # 存取輸入面板並呼叫取得路徑方法。
                 self.input_panel
                 .get_image_path()
             )
 
+        # 若輸入面板不支援該方法則回傳空字串。
         return ""
 
-    # 定義取得 Gradient 影像路徑的方法
+    # 定義從輸入面板取得使用者選擇的梯度影像檔案路徑的方法。
     def get_gradient_image_path(self):
+        # 檢查輸入面板物件是否具備取得影像路徑的方法屬性。
         if hasattr(
+            # 傳入輸入面板實例。
             self.input_panel,
+            # 指定檢查的方法名稱字串。
             "get_image_path",
         ):
+            # 呼叫輸入面板的方法並回傳選定的梯度影像路徑。
             return (
+                # 存取輸入面板並呼叫取得路徑方法。
                 self.input_panel
                 .get_image_path()
             )
 
+        # 若輸入面板不支援該方法則回傳空字串。
         return ""
-    # 定義更新多流處理狀態文字的方法
+    # 定義更新多流控制面板狀態文字並同步記錄至研究日誌的方法。
     def update_stream_status(self, text):
-        # 呼叫多流面板的方法來更新其介面上的狀態顯示
+        # 呼叫多流控制面板的狀態更新方法刷新面板狀態顯示。
         self.multistream_panel.update_stream_status(
             text
         )
 
-        # 同時將該狀態文字附加到日誌面板中保存
+        # 同時將該狀態訊息附加至下方研究流程日誌面板中保存。
         self.log_panel.append(
             text
         )
 
-    # 定義設定特徵是否準備就緒的方法
+    # 定義通知多流控制面板特徵是否已準備就緒以切換按鈕可用狀態的方法。
     def set_feature_ready(self, ready):
-        # 呼叫多流面板的方法，用以啟用或禁用特定的後續按鈕（如融合按鈕）
+        # 將就緒狀態布林值傳遞給多流控制面板以啟用或停用相關操作按鈕。
         self.multistream_panel.set_feature_ready(
             ready
         )
 
-    # 定義寫入一般訊息至日誌的方法
+    # 定義將一般流程訊息附加顯示至下方研究日誌面板的方法。
     def log_message(self, message):
-        # 呼叫日誌面板的方法新增該訊息
+        # 呼叫日誌面板的附加方法將訊息寫入紀錄視窗。
         self.log_panel.append(
             message
         )
